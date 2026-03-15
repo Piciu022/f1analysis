@@ -1,0 +1,450 @@
+/* ─── F1 Live Dashboard — CSS ──────────────────────────────────────────────── */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap');
+
+:root {
+    --bg: #0a0a0f;
+    --bg2: #12121a;
+    --bg3: #1a1a26;
+    --border: #2a2a3f;
+    --accent: #E10600;
+    --accent2: #ff4444;
+    --text: #f0f0f0;
+    --text-secondary: #888;
+    --purple: #6e00ff;
+    --green: #00d2be;
+    --yellow: #ffd700;
+    --card-radius: 12px;
+    --transition: 0.3s cubic-bezier(0.4,0,0.2,1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.4;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* ─── HEADER ─────────────────────────────────────────────────────────────── */
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px;
+    background: var(--bg2);
+    border-bottom: 2px solid var(--accent);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(10px);
+}
+
+.header-left { display: flex; align-items: center; gap: 20px; }
+.header-right { display: flex; align-items: center; gap: 16px; }
+
+.f1-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.header-title {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: var(--text);
+    text-transform: uppercase;
+}
+
+.session-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 12px;
+}
+
+#session-type {
+    background: var(--accent);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    text-transform: uppercase;
+}
+
+#gp-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.live-indicator {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: var(--accent);
+}
+
+.live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: blink 1.2s ease-in-out infinite;
+}
+
+@keyframes blink {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.3; transform: scale(0.7); }
+}
+
+.update-info {
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+
+/* ─── WEATHER BAR ─────────────────────────────────────────────────────────── */
+.weather-bar {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    background: var(--bg3);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+}
+
+.weather-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 20px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    border-right: 1px solid var(--border);
+    white-space: nowrap;
+}
+
+.weather-item span:nth-child(2) {
+    color: var(--text);
+    font-weight: 600;
+}
+
+.weather-icon { font-size: 14px; }
+
+/* ─── RACE CONTROL TICKER ─────────────────────────────────────────────────── */
+.rc-ticker {
+    display: flex;
+    align-items: center;
+    background: linear-gradient(90deg, #1a0a00 0%, var(--bg2) 5%);
+    border-bottom: 1px solid #3a2a00;
+    overflow: hidden;
+    height: 34px;
+}
+
+.rc-label {
+    background: var(--yellow);
+    color: #111;
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 1px;
+    padding: 0 12px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.rc-scroll-wrapper {
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+}
+
+.rc-scroll {
+    white-space: nowrap;
+    animation: ticker 40s linear infinite;
+    color: #ffd700cc;
+    font-size: 12px;
+    padding: 0 20px;
+}
+
+@keyframes ticker {
+    from { transform: translateX(100%); }
+    to { transform: translateX(-100%); }
+}
+
+/* ─── MAIN GRID ───────────────────────────────────────────────────────────── */
+.main-grid {
+    display: grid;
+    grid-template-columns: 1fr 280px;
+    gap: 16px;
+    padding: 16px;
+    min-height: calc(100vh - 140px);
+}
+
+/* ─── CARDS ───────────────────────────────────────────────────────────────── */
+.card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(135deg, var(--bg3), var(--bg2));
+}
+
+.card-header h2 {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.card-subtitle {
+    font-size: 11px;
+    color: var(--text-secondary);
+    font-weight: 400;
+}
+
+/* ─── LAP TIMES TABLE ─────────────────────────────────────────────────────── */
+.card-laps { grid-row: 1; }
+
+.table-wrapper { overflow-x: auto; flex: 1; }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+thead th {
+    background: var(--bg3);
+    color: var(--text-secondary);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 8px 12px;
+    text-align: left;
+    position: sticky;
+    top: 0;
+    white-space: nowrap;
+}
+
+tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background var(--transition);
+}
+
+tbody tr:hover { background: rgba(255,255,255,0.04); }
+
+tbody td {
+    padding: 10px 12px;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.row-best {
+    background: rgba(255, 215, 0, 0.04);
+    border-left: 3px solid var(--yellow);
+}
+
+.row-pit { opacity: 0.7; font-style: italic; }
+
+.loading-row {
+    text-align: center;
+    color: var(--text-secondary);
+    padding: 40px 0 !important;
+    font-size: 14px;
+}
+
+/* Column widths */
+.col-pos { width: 48px; }
+.col-driver { min-width: 180px; }
+.col-team { min-width: 130px; }
+.col-lap { width: 70px; }
+.col-time { width: 90px; font-family: 'Courier New', monospace; font-weight: 600; }
+.col-gap { width: 80px; font-family: 'Courier New', monospace; color: var(--text-secondary); }
+.col-s1, .col-s2, .col-s3 { width: 70px; font-family: 'Courier New', monospace; font-size: 12px; color: var(--text-secondary); }
+
+.pos-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    font-weight: 700;
+    font-size: 12px;
+}
+
+.driver-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-right: 8px;
+}
+
+.driver-name {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.team-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 7px;
+}
+
+.time-best { color: var(--yellow); }
+.sector-purple { color: #b966ff; }
+
+/* ─── SIDE COLUMN ─────────────────────────────────────────────────────────── */
+.side-column {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* ─── POSITIONS ───────────────────────────────────────────────────────────── */
+.card-positions { flex: 0 0 auto; }
+
+.positions-list {
+    padding: 8px 0;
+    max-height: 360px;
+    overflow-y: auto;
+}
+
+.pos-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 7px 18px;
+    border-bottom: 1px solid var(--border);
+    transition: background var(--transition);
+}
+
+.pos-row:hover { background: rgba(255,255,255,0.03); }
+.pos-row:last-child { border-bottom: none; }
+
+.pos-num {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text-secondary);
+    width: 24px;
+    text-align: right;
+}
+
+.pos-num:nth-child(1):first-child { color: var(--yellow); }
+
+.pos-acronym {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+/* ─── PIT STOPS ───────────────────────────────────────────────────────────── */
+.card-pit { flex: 1; }
+
+.pit-list {
+    padding: 8px 0;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.pit-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 18px;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+}
+
+.pit-row:last-child { border-bottom: none; }
+
+.pit-acronym { font-weight: 700; width: 36px; letter-spacing: 0.5px; }
+.pit-lap { color: var(--text-secondary); flex: 1; }
+.pit-duration { font-family: 'Courier New', monospace; font-weight: 600; }
+
+/* ─── LOADING BLOCK ───────────────────────────────────────────────────────── */
+.loading-block {
+    text-align: center;
+    color: var(--text-secondary);
+    padding: 24px;
+    font-size: 13px;
+}
+
+/* ─── ERROR OVERLAY ───────────────────────────────────────────────────────── */
+.error-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(10,10,15,0.92);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 999;
+    backdrop-filter: blur(8px);
+}
+
+.error-overlay.hidden { display: none; }
+
+.error-box {
+    text-align: center;
+    padding: 48px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    max-width: 400px;
+}
+
+.error-icon { font-size: 48px; margin-bottom: 16px; }
+.error-box h3 { font-size: 20px; font-weight: 700; margin-bottom: 10px; }
+.error-box p { color: var(--text-secondary); font-size: 14px; margin-bottom: 20px; }
+.error-refresh {
+    font-size: 12px;
+    color: var(--text-secondary);
+    animation: blink 2s ease infinite;
+}
+
+/* ─── SCROLLBAR STYLING ───────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: #444; }
+
+/* ─── RESPONSIVE ──────────────────────────────────────────────────────────── */
+@media (max-width: 900px) {
+    .main-grid { grid-template-columns: 1fr; }
+    .side-column { flex-direction: row; }
+    .card-positions, .card-pit { flex: 1; }
+}

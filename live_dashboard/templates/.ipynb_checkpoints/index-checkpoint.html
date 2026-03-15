@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>F1 Live Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Formula1:wght@Bold;Regular;Wide&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <!-- HEADER -->
+    <header class="header">
+        <div class="header-left">
+            <div class="f1-logo">
+                <svg viewBox="0 0 80 30" fill="none" xmlns="http://www.w3.org/2000/svg" width="70">
+                    <text x="0" y="24" font-family="Inter" font-weight="900" font-size="26" fill="#E10600" letter-spacing="-1">F1</text>
+                </svg>
+                <span class="header-title">LIVE DASHBOARD</span>
+            </div>
+            <div id="session-badge" class="session-badge">
+                <span id="session-type">---</span>
+                <span id="gp-name">Ładowanie...</span>
+            </div>
+        </div>
+        <div class="header-right">
+            <div id="live-indicator" class="live-indicator">
+                <span class="live-dot"></span>
+                <span>LIVE</span>
+            </div>
+            <div class="update-info">
+                Odświeżono: <span id="last-update">--:--:--</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- WEATHER BAR -->
+    <div id="weather-bar" class="weather-bar">
+        <div class="weather-item"><span class="weather-icon">🌡️</span><span id="w-air">--</span>°C powietrze</div>
+        <div class="weather-item"><span class="weather-icon">🏁</span><span id="w-track">--</span>°C tor</div>
+        <div class="weather-item"><span class="weather-icon">💧</span><span id="w-humidity">--</span>% wilg.</div>
+        <div class="weather-item"><span class="weather-icon">💨</span><span id="w-wind">--</span> km/h wiatr</div>
+        <div class="weather-item"><span class="weather-icon">🌧️</span><span id="w-rain">Brak opadów</span></div>
+    </div>
+
+    <!-- RACE CONTROL TICKER -->
+    <div class="rc-ticker">
+        <span class="rc-label">⚑ RACE CONTROL</span>
+        <div class="rc-scroll-wrapper">
+            <div id="rc-scroll" class="rc-scroll">Ładowanie komunikatów...</div>
+        </div>
+    </div>
+
+    <!-- MAIN GRID -->
+    <main class="main-grid">
+
+        <!-- LAP TIMES TABLE -->
+        <section class="card card-laps">
+            <div class="card-header">
+                <h2>⏱ Czasy Okrążeń</h2>
+                <span class="card-subtitle" id="lap-count-info"></span>
+            </div>
+            <div class="table-wrapper">
+                <table id="laps-table">
+                    <thead>
+                        <tr>
+                            <th class="col-pos">POS</th>
+                            <th class="col-driver">KIEROWCA</th>
+                            <th class="col-team">ZESPÓŁ</th>
+                            <th class="col-lap">OKRĄŻENIE</th>
+                            <th class="col-time">CZAS</th>
+                            <th class="col-gap">GAP</th>
+                            <th class="col-s1">S1</th>
+                            <th class="col-s2">S2</th>
+                            <th class="col-s3">S3</th>
+                        </tr>
+                    </thead>
+                    <tbody id="laps-body">
+                        <tr><td colspan="9" class="loading-row">⏳ Ładowanie danych...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- RIGHT COLUMN: POSITIONS + PIT STOPS -->
+        <aside class="side-column">
+
+            <!-- POSITIONS -->
+            <section class="card card-positions">
+                <div class="card-header">
+                    <h2>📍 Pozycje</h2>
+                </div>
+                <div id="positions-list" class="positions-list">
+                    <div class="loading-block">⏳ Ładowanie...</div>
+                </div>
+            </section>
+
+            <!-- PIT STOPS -->
+            <section class="card card-pit">
+                <div class="card-header">
+                    <h2>🛞 Pit Stopy</h2>
+                    <span class="card-subtitle" id="pit-count"></span>
+                </div>
+                <div id="pit-list" class="pit-list">
+                    <div class="loading-block">⏳ Ładowanie...</div>
+                </div>
+            </section>
+        </aside>
+
+    </main>
+
+    <!-- ERROR OVERLAY -->
+    <div id="error-overlay" class="error-overlay hidden">
+        <div class="error-box">
+            <div class="error-icon">🏁</div>
+            <h3>Brak aktywnej sesji F1</h3>
+            <p id="error-msg">Dashboard pokaże dane automatycznie gdy rozpocznie się sesja.</p>
+            <div class="error-refresh">Sprawdzam co 10 sekund...</div>
+        </div>
+    </div>
+
+    <script>
+        // ─── Formatowanie czasu okrążenia ──────────────────────────────────────
+        function formatLapTime(seconds) {
+            if (!seconds || seconds <= 0) return '—';
+            const mins = Math.floor(seconds / 60);
+            const secs = (seconds % 60).toFixed(3).padStart(6, '0');
+            return mins > 0 ? `${mins}:${secs}` : `${(seconds).toFixed(3)}`;
+        }
+
+        function formatGap(diff) {
+            if (diff === 0) return '—';
+            if (diff === null || diff === undefined || isNaN(diff)) return '—';
+            return `+${diff.toFixed(3)}`;
+        }
+
+        function formatSector(s) {
+            if (!s || s <= 0) return '—';
+            return s.toFixed(3);
+        }
+
+        function formatPitDuration(seconds) {
+            if (!seconds) return '—';
+            return `${seconds.toFixed(1)}s`;
+        }
+
+        // ─── Hex → jasność → kolor tekstu ──────────────────────────────────────
+        function textColorForBg(hex) {
+            const r = parseInt(hex.substr(0,2),16);
+            const g = parseInt(hex.substr(2,2),16);
+            const b = parseInt(hex.substr(4,2),16);
+            const luminance = (0.299*r + 0.587*g + 0.114*b) / 255;
+            return luminance > 0.5 ? '#111' : '#fff';
+        }
+
+        // ─── Stałe ─────────────────────────────────────────────────────────────
+        let lastData = null;
+        const FLAG_ICONS = {
+            'GREEN': '🟢',
+            'YELLOW': '🟡',
+            'DOUBLE YELLOW': '🟡🟡',
+            'RED': '🔴',
+            'CLEAR': '✅',
+            'SC': '🚗',
+            'VSC': '🚗',
+            'CHEQUERED': '🏁',
+            'BLUE': '🔵',
+        };
+
+        // ─── Update functions ───────────────────────────────────────────────────
+        function updateSession(session) {
+            if (!session) return;
+            document.getElementById('session-type').textContent = session.session_type || '—';
+            document.getElementById('gp-name').textContent =
+                `${session.country_name || ''} ${session.year || ''} — ${session.location || ''}`;
+            document.title = `F1 Live | ${session.session_name || 'Dashboard'}`;
+        }
+
+        function updateWeather(weather) {
+            if (!weather) return;
+            document.getElementById('w-air').textContent = weather.air_temperature?.toFixed(1) || '--';
+            document.getElementById('w-track').textContent = weather.track_temperature?.toFixed(1) || '--';
+            document.getElementById('w-humidity').textContent = weather.humidity?.toFixed(0) || '--';
+            document.getElementById('w-wind').textContent = weather.wind_speed != null
+                ? (weather.wind_speed * 3.6).toFixed(0) : '--';
+            document.getElementById('w-rain').textContent = weather.rainfall > 0 ? '🌧️ Opady' : 'Sucho';
+        }
+
+        function updateRaceControl(rcMessages) {
+            if (!rcMessages || rcMessages.length === 0) {
+                document.getElementById('rc-scroll').textContent = 'Brak komunikatów race control';
+                return;
+            }
+            const text = rcMessages.map(m => {
+                const flagIcon = FLAG_ICONS[m.flag] || '';
+                const time = m.date ? new Date(m.date).toLocaleTimeString('pl-PL') : '';
+                return `${flagIcon} [${time}] ${m.message || ''}`;
+            }).join('    •    ');
+            document.getElementById('rc-scroll').textContent = text;
+        }
+
+        function updateLaps(laps) {
+            const tbody = document.getElementById('laps-body');
+            if (!laps || laps.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9" class="loading-row">Brak danych okrążeń</td></tr>';
+                return;
+            }
+
+            const bestTime = laps[0]?.lap_duration;
+            document.getElementById('lap-count-info').textContent =
+                `Okr. ${laps[0]?.lap_number || '?'} | ${laps.length} kierowców`;
+
+            tbody.innerHTML = laps.map((lap, idx) => {
+                const color = (lap.team_colour || 'AAAAAA').replace('#','');
+                const textColor = textColorForBg(color);
+                const gap = idx === 0 ? 0 : (lap.lap_duration && bestTime
+                    ? lap.lap_duration - bestTime : null);
+
+                const isBest = idx === 0;
+                const isPit = lap.is_pit_out_lap;
+
+                return `<tr class="${isBest ? 'row-best' : ''} ${isPit ? 'row-pit' : ''}">
+                    <td class="col-pos">
+                        <span class="pos-badge">${lap.current_position ?? idx+1}</span>
+                    </td>
+                    <td class="col-driver">
+                        <span class="driver-tag" style="background:#${color}; color:${textColor}">
+                            ${lap.name_acronym || '???'}
+                        </span>
+                        <span class="driver-name">${lap.full_name || '—'}</span>
+                    </td>
+                    <td class="col-team"><span class="team-dot" style="background:#${color}"></span>${lap.team_name || '—'}</td>
+                    <td class="col-lap">${lap.lap_number ?? '—'}</td>
+                    <td class="col-time ${isBest ? 'time-best' : ''}">${formatLapTime(lap.lap_duration)}</td>
+                    <td class="col-gap">${formatGap(gap)}</td>
+                    <td class="col-s1 ${lap.duration_sector_1_fastest ? 'sector-purple' : ''}">${formatSector(lap.duration_sector_1)}</td>
+                    <td class="col-s2 ${lap.duration_sector_2_fastest ? 'sector-purple' : ''}">${formatSector(lap.duration_sector_2)}</td>
+                    <td class="col-s3 ${lap.duration_sector_3_fastest ? 'sector-purple' : ''}">${formatSector(lap.duration_sector_3)}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        function updatePositions(positions) {
+            const container = document.getElementById('positions-list');
+            if (!positions || positions.length === 0) {
+                container.innerHTML = '<div class="loading-block">Brak danych pozycji</div>';
+                return;
+            }
+            container.innerHTML = positions.map(p => {
+                const color = (p.team_colour || 'AAAAAA').replace('#','');
+                return `<div class="pos-row">
+                    <span class="pos-num">${p.position}</span>
+                    <span class="pos-acronym" style="color:#${color}">${p.driver_number}</span>
+                </div>`;
+            }).join('');
+        }
+
+        function updatePit(pitStops) {
+            const container = document.getElementById('pit-list');
+            document.getElementById('pit-count').textContent = `${pitStops?.length || 0} łącznie`;
+            if (!pitStops || pitStops.length === 0) {
+                container.innerHTML = '<div class="loading-block">Brak pit-stopów</div>';
+                return;
+            }
+            // Sortuj od najnowszego
+            const sorted = [...pitStops].sort((a,b) => (b.date||'').localeCompare(a.date||''));
+            container.innerHTML = sorted.map(p => {
+                const color = (p.team_colour || 'AAAAAA').replace('#','');
+                return `<div class="pit-row">
+                    <span class="pit-acronym" style="color:#${color}">${p.name_acronym || p.driver_number}</span>
+                    <span class="pit-lap">Okr. ${p.lap_number || '?'}</span>
+                    <span class="pit-duration">${formatPitDuration(p.pit_duration)}</span>
+                </div>`;
+            }).join('');
+        }
+
+        // ─── Fetch & update loop ────────────────────────────────────────────────
+        async function fetchAndUpdate() {
+            try {
+                const resp = await fetch('/api/live');
+                const data = await resp.json();
+
+                const errorOverlay = document.getElementById('error-overlay');
+
+                if (data.error) {
+                    errorOverlay.classList.remove('hidden');
+                    document.getElementById('error-msg').textContent = data.error;
+                    return;
+                }
+
+                errorOverlay.classList.add('hidden');
+                lastData = data;
+
+                // Aktualizuj UI
+                updateSession(data.session);
+                updateWeather(data.weather);
+                updateRaceControl(data.race_control);
+                updateLaps(data.laps);
+                updatePositions(data.positions);
+                updatePit(data.pit);
+
+                // Czas ostatniej aktualizacji
+                if (data.last_update) {
+                    const t = new Date(data.last_update).toLocaleTimeString('pl-PL');
+                    document.getElementById('last-update').textContent = t;
+                }
+
+            } catch (err) {
+                console.error('Fetch error:', err);
+            }
+        }
+
+        // Pierwsze pobranie po 1s, potem co 5s
+        setTimeout(fetchAndUpdate, 1000);
+        setInterval(fetchAndUpdate, 5000);
+    </script>
+</body>
+</html>
