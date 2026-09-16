@@ -35,17 +35,9 @@ Po pobraniu danych otwórz **MongoDB Compass** → połącz z `mongodb://localho
 
 ---
 
-## 📊 Live Dashboard
-
-Pokazuje dane na żywo podczas sesji F1 (czasy okrążeń, pozycje, pit-stopy, flagi, pogoda).  
-Odświeżanie co 5 sekund z OpenF1 API.
-
-```bash
-cd live_dashboard
-python app.py
-```
-
-Otwórz: **http://localhost:5000**
+> **Uwaga**: wcześniej był tu też "live dashboard" odpytujący OpenF1 na żywo — usunięty,
+> bo dane live wymagają płatnego dostępu do API, którego nie mamy. Zostajemy przy
+> danych historycznych (darmowe) i będziemy budować dashboard czytający z MongoDB od nowa.
 
 ---
 
@@ -72,10 +64,9 @@ f1analysis/
 ├── requirements.txt               # Biblioteki
 ├── data_pipeline/
 │   └── fetch_history.py           # Pipeline historyczny
-├── live_dashboard/
-│   ├── app.py                     # Serwer Flask
-│   ├── templates/index.html       # Dashboard UI
-│   └── static/style.css          # Styl
+├── live_dashboard/                # (do przebudowy — stary kod na live API usunięty)
+│   ├── templates/index.html       # UI, zostaje jako punkt wyjścia
+│   └── static/style.css          # Styl, zostaje jako punkt wyjścia
 └── notebooks/
     └── f1_analysis_template.ipynb # Szablon ML
 ```
