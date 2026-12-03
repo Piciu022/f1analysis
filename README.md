@@ -8,7 +8,7 @@ Analiza danych historycznych Formuły 1: pipeline pobierający dane z [OpenF1 AP
 
 - **Pipeline danych** – pobiera sesje, kierowców, okrążenia, pit-stopy, pogodę, komunikaty race control i pozycje, a następnie zapisuje je do MongoDB (upsert, więc ponowne uruchomienie nie dubluje danych).
 - **Eksploracja** – rozkład czasów okrążeń per kierowca, ewolucja tempa w trakcie wyścigu, analiza pit-stopów.
-- **Modelowanie** – Random Forest i Gradient Boosting przewidujące czas okrążenia, z walidacją krzyżową.
+- **Modelowanie** – Random Forest i Gradient Boosting przewidujące czas okrążenia wyłącznie na podstawie informacji znanych przed okrążeniem (wiek opon, tempo z poprzednich okrążeń, pogoda). Podział train/test i walidacja są chronologiczne, a wynik porównywany jest z prostym baseline'em.
 
 ![Rozkład czasów okrążeń](docs/rozklad_czasow_okrazen.png)
 
@@ -61,7 +61,7 @@ cd notebooks
 jupyter notebook f1_analysis_template.ipynb
 ```
 
-Notebook łączy się z MongoDB, rysuje wykresy (czasy okrążeń, pit-stopy), buduje cechy i trenuje modele.
+Notebook łączy się z MongoDB, rysuje wykresy (czasy okrążeń, pit-stopy), buduje cechy i trenuje modele. Uruchomienie komórek z wykresami zapisuje też grafiki do `docs/`.
 
 ## Kolekcje MongoDB
 
@@ -91,8 +91,8 @@ f1analysis/
 ## Plany
 
 - [ ] Dashboard (Flask) czytający dane z MongoDB – szkielet UI jest w `live_dashboard/`
-- [ ] Model bez cech „wyciekających": obecnie czasy sektorów sumują się do czasu okrążenia, więc wysokie R² jest mało miarodajne. Kolejny krok to cechy takie jak kompound opon, wiek opon, pogoda i tempo w poprzednich okrążeniach.
-- [ ] Dane pogodowe i historia sezonu jako dodatkowe cechy
+- [ ] Kompound opon jako cecha modelu (wymaga dociągnięcia endpointu `stints` w pipeline)
+- [ ] Trenowanie na wielu wyścigach naraz, a nie na jednym
 
 ## Uwagi
 
