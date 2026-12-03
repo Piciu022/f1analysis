@@ -1,84 +1,101 @@
 # 🏎️ F1 Analysis Platform
 
-Platforma do analizy danych F1 z wykorzystaniem OpenF1 API i MongoDB.
+Analiza danych historycznych Formuły 1: pipeline pobierający dane z [OpenF1 API](https://openf1.org) do MongoDB oraz notebook z eksploracją danych i modelem ML przewidującym czas okrążenia.
 
-## Szybki start
+![Ewolucja czasów okrążeń](docs/ewolucja_czasu_okrazen.png)
 
-### 1. Aktywuj środowisko Python
+## Co potrafi
+
+- **Pipeline danych** – pobiera sesje, kierowców, okrążenia, pit-stopy, pogodę, komunikaty race control i pozycje, a następnie zapisuje je do MongoDB (upsert, więc ponowne uruchomienie nie dubluje danych).
+- **Eksploracja** – rozkład czasów okrążeń per kierowca, ewolucja tempa w trakcie wyścigu, analiza pit-stopów.
+- **Modelowanie** – Random Forest i Gradient Boosting przewidujące czas okrążenia, z walidacją krzyżową.
+
+![Rozkład czasów okrążeń](docs/rozklad_czasow_okrazen.png)
+
+## Stack
+
+Python · MongoDB · pandas · scikit-learn · matplotlib / seaborn · Jupyter
+
+## Instalacja
+
+Wymagane: Python 3.10+ oraz MongoDB.
 
 ```bash
-cd /Users/piotradamski/Programowanie/f1analysis
+git clone https://github.com/Piciu022/f1analysis.git
+cd f1analysis
+
+python3 -m venv venv
 source venv/bin/activate
+pip install -r requirements.txt
 ```
 
----
-
-## 📦 Pipeline danych historycznych
-
-Pobiera dane z OpenF1 API (sesje, okrążenia, kierowcy, pit-stopy, pogoda, race control) i zapisuje do MongoDB.
+MongoDB (macOS / Homebrew):
 
 ```bash
-# Pobierz dane dla 2023 i 2024
+brew tap mongodb/brew
+brew install mongodb-community
+brew services start mongodb-community
+```
+
+## Użycie
+
+### 1. Pobranie danych
+
+```bash
+# Dane dla 2023 i 2024 (domyślnie)
 python data_pipeline/fetch_history.py
 
-# Tylko rok 2024
+# Wybrany rok
 python data_pipeline/fetch_history.py --years 2024
 
-# Szybki test (tylko 1 sesja)
+# Szybki test – tylko 1 sesja
 python data_pipeline/fetch_history.py --test
 ```
 
-> **Ważne**: MongoDB musi być uruchomione przed startem pipeline.  
-> Uruchom: `brew services start mongodb-community`
+Dane trafiają do bazy `f1analysis` na `mongodb://localhost:27017`. Podejrzeć je można np. w MongoDB Compass.
 
-Po pobraniu danych otwórz **MongoDB Compass** → połącz z `mongodb://localhost:27017` → baza: `f1analysis`
-
----
-
-> **Uwaga**: wcześniej był tu też "live dashboard" odpytujący OpenF1 na żywo — usunięty,
-> bo dane live wymagają płatnego dostępu do API, którego nie mamy. Zostajemy przy
-> danych historycznych (darmowe) i będziemy budować dashboard czytający z MongoDB od nowa.
-
----
-
-## 📓 Jupyter Notebook (ML)
+### 2. Notebook
 
 ```bash
 cd notebooks
 jupyter notebook f1_analysis_template.ipynb
 ```
 
-Zawiera:
-- Połączenie z MongoDB
-- Wykresy (czasy okrążeń, pit-stopy)
-- Feature engineering
-- Model Random Forest + Gradient Boosting
+Notebook łączy się z MongoDB, rysuje wykresy (czasy okrążeń, pit-stopy), buduje cechy i trenuje modele.
 
----
-
-## Struktura projektu
-
-```
-f1analysis/
-├── venv/                          # Środowisko Python (nie commituj!)
-├── requirements.txt               # Biblioteki
-├── data_pipeline/
-│   └── fetch_history.py           # Pipeline historyczny
-├── live_dashboard/                # (do przebudowy — stary kod na live API usunięty)
-│   ├── templates/index.html       # UI, zostaje jako punkt wyjścia
-│   └── static/style.css          # Styl, zostaje jako punkt wyjścia
-└── notebooks/
-    └── f1_analysis_template.ipynb # Szablon ML
-```
-
-## Kolekcje MongoDB (baza: f1analysis)
+## Kolekcje MongoDB
 
 | Kolekcja | Opis |
 |---|---|
-| `sessions` | Sesje F1 (FP1-3, Qualy, Race) |
+| `sessions` | Sesje F1 (FP1–3, kwalifikacje, wyścig) |
 | `drivers` | Kierowcy per sesja |
 | `laps` | Czasy okrążeń |
 | `pit` | Pit-stopy |
 | `race_control` | Flagi, Safety Car, VSC |
 | `weather` | Temperatura, opady, wiatr |
 | `position` | Pozycje podczas wyścigu |
+
+## Struktura projektu
+
+```
+f1analysis/
+├── data_pipeline/
+│   └── fetch_history.py           # pipeline OpenF1 → MongoDB
+├── notebooks/
+│   └── f1_analysis_template.ipynb # eksploracja + modele ML
+├── live_dashboard/                # szkielet UI (HTML/CSS) pod przyszły dashboard
+├── docs/                          # grafiki do README
+└── requirements.txt
+```
+
+## Plany
+
+- [ ] Dashboard (Flask) czytający dane z MongoDB – szkielet UI jest w `live_dashboard/`
+- [ ] Model bez cech „wyciekających": obecnie czasy sektorów sumują się do czasu okrążenia, więc wysokie R² jest mało miarodajne. Kolejny krok to cechy takie jak kompound opon, wiek opon, pogoda i tempo w poprzednich okrążeniach.
+- [ ] Dane pogodowe i historia sezonu jako dodatkowe cechy
+
+## Uwagi
+
+Dane „live" z OpenF1 wymagają płatnego dostępu do API, dlatego projekt opiera się wyłącznie na danych historycznych, które są darmowe.
+
+Dane pochodzą z [OpenF1](https://openf1.org). Projekt nie jest powiązany z Formula 1 ani FIA.

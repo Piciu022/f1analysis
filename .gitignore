@@ -4,3 +4,6 @@ __pycache__/
 *.pyc
 .ipynb_checkpoints/
 .DS_Store
+
+# Lokalna kopia repo OpenF1 (nie jest częścią projektu)
+openf1/
